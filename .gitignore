@@ -1,0 +1,13 @@
+dist/
+.DS_Store
+node_modules/
+*.log
+*.zip
+*.sql
+*.sarif
+*.local.*
+
+# Los paquetes exportados, resultados de inspección y volcados pueden contener
+# metadatos sensibles. Solo deben añadirse como fixtures sintéticos revisados.
+fixtures/private/
+reports/

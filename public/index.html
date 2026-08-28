@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Atlas for Appian analiza paquetes exportados localmente para comprender arquitectura, impacto, calidad y despliegue." />
+    <meta property="og:title" content="Atlas for Appian · Architecture intelligence" />
+    <meta property="og:description" content="Del ZIP exportado a decisiones útiles para desarrollo, revisión y despliegue." />
+    <meta property="og:type" content="website" />
+    <title>Atlas for Appian · Portfolio</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #111a42;
+        --muted: #5f6c8b;
+        --line: #dfe4ef;
+        --soft: #f5f7fb;
+        --brand: #ef724b;
+        --brand-dark: #d95431;
+        --blue: #3448eb;
+        --green: #137d63;
+        --shadow: 0 24px 60px rgba(31, 43, 90, 0.12);
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at 88% 3%, rgba(239, 114, 75, 0.14), transparent 24rem),
+          linear-gradient(180deg, #fff 0, #f8f9fd 60%, #fff 100%);
+        font: 16px/1.55 Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      a { color: inherit; }
+      .wrap { width: min(1160px, calc(100% - 40px)); margin: 0 auto; }
+      .topbar {
+        display: flex; align-items: center; justify-content: space-between; gap: 24px;
+        min-height: 84px;
+      }
+      .brand { display: flex; align-items: center; gap: 14px; text-decoration: none; font-weight: 800; font-size: 1.15rem; }
+      .mark {
+        display: grid; place-items: center; width: 48px; height: 48px; border-radius: 16px;
+        color: #fff; background: linear-gradient(135deg, #ff8a63, var(--brand-dark));
+        box-shadow: 0 12px 28px rgba(217, 84, 49, 0.25); font-size: 1.35rem;
+      }
+      .nav { display: flex; align-items: center; gap: 24px; }
+      .nav a { color: var(--muted); text-decoration: none; font-weight: 650; }
+      .nav a:hover { color: var(--ink); }
+      .hero { display: grid; grid-template-columns: 1.07fr .93fr; align-items: center; gap: 70px; padding: 82px 0 92px; }
+      .eyebrow { margin: 0 0 14px; color: var(--brand-dark); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; font-size: .78rem; }
+      h1 { margin: 0; max-width: 760px; font-size: clamp(2.7rem, 6vw, 5.2rem); line-height: .98; letter-spacing: -.055em; }
+      .lede { max-width: 650px; margin: 26px 0 0; color: var(--muted); font-size: clamp(1.08rem, 2vw, 1.3rem); }
+      .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 22px;
+        border: 1px solid var(--line); border-radius: 14px; background: #fff; color: var(--ink);
+        text-decoration: none; font-weight: 800; box-shadow: 0 8px 20px rgba(31,43,90,.06);
+      }
+      .btn.primary { border-color: var(--blue); background: var(--blue); color: #fff; }
+      .btn:hover { transform: translateY(-1px); }
+      .privacy { margin: 20px 0 0; color: var(--green); font-weight: 700; font-size: .92rem; }
+      .preview {
+        position: relative; min-height: 470px; padding: 24px; overflow: hidden;
+        border: 1px solid rgba(210,217,233,.9); border-radius: 30px; background: rgba(255,255,255,.78); box-shadow: var(--shadow);
+      }
+      .preview::after { content: ""; position: absolute; inset: auto -60px -80px auto; width: 230px; height: 230px; border-radius: 50%; background: rgba(52,72,235,.08); }
+      .window { position: relative; z-index: 1; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: #fff; }
+      .window-head { display: flex; align-items: center; gap: 7px; height: 45px; padding: 0 16px; border-bottom: 1px solid var(--line); background: var(--soft); }
+      .dot { width: 9px; height: 9px; border-radius: 50%; background: #c8cfde; }
+      .mini { padding: 22px; }
+      .mini-title { margin: 0 0 18px; font-size: 1.03rem; }
+      .score { display: grid; grid-template-columns: 110px 1fr; gap: 20px; align-items: center; }
+      .ring { display: grid; place-items: center; width: 104px; height: 104px; border-radius: 50%; background: conic-gradient(var(--green) 0 82%, #e8ecf4 82%); }
+      .ring::after { content: "82"; display: grid; place-items: center; width: 78px; height: 78px; border-radius: 50%; background: #fff; font-weight: 900; font-size: 1.65rem; }
+      .bar { height: 9px; margin: 10px 0; border-radius: 9px; background: #e9edf5; overflow: hidden; }
+      .bar span { display: block; height: 100%; border-radius: inherit; background: var(--blue); }
+      .finding { display: grid; grid-template-columns: auto 1fr; gap: 11px; margin-top: 16px; padding: 15px; border-radius: 13px; background: var(--soft); }
+      .pill { align-self: start; padding: 4px 8px; border-radius: 99px; background: #fff0e8; color: #b64d25; font-size: .7rem; font-weight: 900; }
+      .finding b, .finding p { margin: 0; }
+      .finding p { color: var(--muted); font-size: .85rem; }
+      .section { padding: 90px 0; }
+      .section-head { max-width: 700px; }
+      h2 { margin: 0; font-size: clamp(2rem, 4vw, 3.3rem); line-height: 1.06; letter-spacing: -.035em; }
+      .section-head p { color: var(--muted); font-size: 1.12rem; }
+      .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 38px; }
+      .card { min-height: 220px; padding: 26px; border: 1px solid var(--line); border-radius: 20px; background: #fff; box-shadow: 0 12px 32px rgba(31,43,90,.05); }
+      .card .n { color: var(--brand-dark); font-weight: 900; font-size: .78rem; letter-spacing: .06em; }
+      .card h3 { margin: 36px 0 10px; font-size: 1.25rem; }
+      .card p { margin: 0; color: var(--muted); }
+      .proof { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; margin-top: 38px; overflow: hidden; border: 1px solid var(--line); border-radius: 20px; background: var(--line); }
+      .proof div { padding: 28px; background: #fff; }
+      .proof strong { display: block; font-size: 1.8rem; }
+      .proof span { color: var(--muted); }
+      .notice { margin: 30px 0 90px; padding: 24px 26px; border-left: 4px solid var(--brand); border-radius: 8px 16px 16px 8px; background: #fff7f3; color: #6d4338; }
+      footer { display: flex; justify-content: space-between; gap: 30px; padding: 30px 0 45px; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
+      @media (max-width: 860px) {
+        .nav a:not(.btn), .preview { display: none; }
+        .hero { grid-template-columns: 1fr; padding: 58px 0 70px; }
+        .grid { grid-template-columns: 1fr; }
+        .proof { grid-template-columns: 1fr; }
+      }
+      @media (max-width: 520px) {
+        .wrap { width: min(100% - 24px, 1160px); }
+        .topbar { min-height: 70px; }
+        .brand span:last-child { display: none; }
+        .nav .btn { min-height: 44px; padding: 0 14px; }
+        footer { display: block; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar wrap">
+      <a class="brand" href="./" aria-label="Atlas for Appian, inicio"><span class="mark">✦</span><span>Atlas for Appian</span></a>
+      <nav class="nav" aria-label="Navegación principal">
+        <a href="#capacidades">Capacidades</a>
+        <a href="#proyecto">El proyecto</a>
+        <a class="btn" href="./atlas/">Abrir demo</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero wrap">
+        <div>
+          <p class="eyebrow">Architecture intelligence para Appian</p>
+          <h1>Entiende una aplicación antes de desplegarla.</h1>
+          <p class="lede">Convierte un ZIP exportado en arquitectura legible, análisis de impacto, controles de entrega y documentación accionable para el equipo.</p>
+          <div class="actions">
+            <a class="btn primary" href="./atlas/">Explorar Atlas</a>
+            <a class="btn" href="./process-builder/">Probar Process Builder</a>
+          </div>
+          <p class="privacy">● Análisis local en el navegador · el paquete no se envía a un servidor</p>
+        </div>
+        <div class="preview" aria-label="Vista conceptual del análisis">
+          <div class="window">
+            <div class="window-head"><i class="dot"></i><i class="dot"></i><i class="dot"></i></div>
+            <div class="mini">
+              <h3 class="mini-title">Preparación de entrega</h3>
+              <div class="score">
+                <div class="ring"></div>
+                <div>
+                  <b>Cobertura observable</b>
+                  <div class="bar"><span style="width:82%"></span></div>
+                  <small>Arquitectura · dependencias · datos · pruebas</small>
+                </div>
+              </div>
+              <div class="finding"><span class="pill">REVISAR</span><div><b>Dependencia compartida probable</b><p>La referencia se clasifica y se acompaña de evidencia y siguiente acción.</p></div></div>
+              <div class="finding"><span class="pill">DATOS</span><div><b>Despliegue MariaDB</b><p>Orden sugerido e inventario por tabla: estructura o estructura + datos.</p></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section wrap" id="capacidades">
+        <div class="section-head"><p class="eyebrow">Del inventario a la decisión</p><h2>Diseñado alrededor del trabajo real de un equipo Appian.</h2><p>No pretende repetir Designer: interpreta el paquete y organiza la evidencia que suele quedar repartida entre revisión técnica, documentación y despliegue.</p></div>
+        <div class="grid">
+          <article class="card"><span class="n">01 · COMPRENDER</span><h3>Arquitectura y objetos</h3><p>Record Types, CDTs, procesos, constantes, Web APIs, integraciones y dependencias presentados en lenguaje útil.</p></article>
+          <article class="card"><span class="n">02 · CAMBIAR</span><h3>Impacto y comparación</h3><p>Compara paquetes, sigue consumidores y precedentes y ayuda a dimensionar regresión antes de tocar una pieza.</p></article>
+          <article class="card"><span class="n">03 · ENTREGAR</span><h3>Release readiness</h3><p>Reúne Inspect Package, pruebas, configuración, resiliencia, seguridad observable y evidencias pendientes.</p></article>
+          <article class="card"><span class="n">04 · DOCUMENTAR</span><h3>Plantillas trazables</h3><p>Genera plantillas técnicas, funcionales y operativas ya estructuradas, separando datos verificados, declarados, inferidos y pendientes.</p></article>
+          <article class="card"><span class="n">05 · DATOS</span><h3>MariaDB y modelo lógico</h3><p>Contrasta estructuras, ordena dependencias y prepara scripts idempotentes con alcance configurable por tabla.</p></article>
+          <article class="card"><span class="n">06 · DISEÑAR</span><h3>Process Builder conectado</h3><p>Abre Process Models como base editable y reutiliza el contexto real de Record Types, CDTs y objetos relacionados.</p></article>
+        </div>
+      </section>
+
+      <section class="section wrap" id="proyecto">
+        <div class="section-head"><p class="eyebrow">Ingeniería verificable</p><h2>Una demo que también enseña cómo está construida.</h2><p>La versión pública se prepara para ejecutarse como sitio estático, con datos sintéticos, comprobaciones automáticas y sin servicios externos obligatorios.</p></div>
+        <div class="proof">
+          <div><strong>25</strong><span>suites de pruebas locales</span></div>
+          <div><strong>0</strong><span>dependencias de ejecución obligatorias</span></div>
+          <div><strong>100 %</strong><span>procesamiento local del ZIP</span></div>
+        </div>
+      </section>
+
+      <aside class="notice wrap"><strong>Proyecto independiente.</strong> Atlas for Appian no está afiliado, respaldado ni mantenido por Appian Corporation. Appian es una marca de Appian Corporation. El análisis estático complementa, pero no sustituye, Appian Designer, Inspect Package ni la validación en el entorno de destino.</aside>
+    </main>
+
+    <footer class="wrap"><span>Creado por <a href="https://www.linkedin.com/in/victor-manuel-lopez-martin/">Víctor Manuel López Martín</a> · desarrollo asistido por Codex</span><span>Privacidad por diseño · demo con información sintética</span></footer>
+  </body>
+</html>

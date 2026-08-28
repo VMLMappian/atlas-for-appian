@@ -1,0 +1,31 @@
+{
+  "name": "atlas-for-appian",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Herramientas independientes y locales para analizar paquetes y diseñar procesos Appian",
+  "author": "Víctor Manuel López Martín",
+  "homepage": "https://vmlmappian.github.io/atlas-for-appian/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/VMLMappian/atlas-for-appian.git"
+  },
+  "bugs": {
+    "url": "https://github.com/VMLMappian/atlas-for-appian/issues"
+  },
+  "bin": {
+    "atlas-for-appian": "bin/appian-atlas.js",
+    "appian-atlas": "bin/appian-atlas.js"
+  },
+  "scripts": {
+    "test": "node test/run-all.js",
+    "atlas": "node bin/appian-atlas.js",
+    "build:public": "node scripts/build-public-site.mjs",
+    "check:repository": "node scripts/repository-safety-check.mjs",
+    "check:public": "node scripts/public-release-check.mjs",
+    "release:check": "npm run check:repository && npm test && npm run build:public && npm run check:public"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Diseñador independiente de modelos de proceso orientado al trabajo con Appian." />
+    <title>Atlas for Appian · Process Builder</title>
+    <!-- __STYLES__ -->
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <span class="logo">✦</span>
+          <div>
+            <h1>Atlas for Appian</h1>
+            <p class="tagline">Proyecto independiente · Process Builder</p>
+          </div>
+        </div>
+        <nav class="suite-nav" aria-label="Herramientas de Atlas for Appian">
+          <a class="suite-tab" href="appian-architecture.html">Analizar aplicación</a>
+          <span class="suite-tab active" aria-current="page">Diseñar proceso</span>
+        </nav>
+        <div class="topbar-actions">
+          <button
+            id="btnTemplates"
+            class="btn"
+            title="Plantillas de procesos listas para usar"
+          >
+            Plantillas
+          </button>
+          <button
+            id="btnModels"
+            class="btn"
+            title="Guardar y gestionar tus modelos"
+          >
+            Mis modelos
+          </button>
+          <div class="builder-more-menu">
+            <button
+              id="builderMoreBtn"
+              class="btn"
+              aria-expanded="false"
+              aria-controls="builderMoreDropdown"
+            >
+              ••• Más
+            </button>
+            <div class="builder-more-dropdown hidden" id="builderMoreDropdown">
+              <button id="btnExample" class="builder-more-item">Cargar ejemplo</button>
+              <button id="btnNew" class="builder-more-item">Nuevo proceso</button>
+              <button id="btnAIConfig" class="builder-more-item">✨ Configurar IA</button>
+              <button id="btnManual" class="builder-more-item">? Manual</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Barra de estado: checklist de calidad -->
+    <div class="statusbar" id="statusbar">
+      <div class="statusbar-inner">
+        <span class="status-msg" id="statusMsg"
+          >Genera un modelo para empezar</span
+        >
+        <span class="status-chips" id="statusChips"></span>
+      </div>
+    </div>
+
+    <main class="layout">
+      <!-- Columna izquierda: entrada + editor -->
+      <section class="col-left">
+        <div class="card atlas-context-card" id="atlasContextCard">
+          <div class="card-head atlas-context-head">
+            <div>
+              <span class="context-eyebrow">Contexto de la aplicación</span>
+              <h2>Diseña con los objetos reales de Appian</h2>
+            </div>
+            <span class="context-status" id="atlasContextStatus">Sin conectar</span>
+          </div>
+          <div id="atlasContextEmpty">
+            <p class="hint">
+              Conecta el ZIP exportado de Appian para reutilizar sus tipos de
+              datos, reglas y Process Models. El análisis se realiza en este
+              navegador.
+            </p>
+            <div class="context-empty-actions">
+              <button class="btn primary" id="btnAtlasZip">Importar ZIP de Appian</button>
+              <a class="btn ghost" href="appian-architecture.html">Analizar primero en Atlas</a>
+            </div>
+          </div>
+          <div class="hidden" id="atlasContextLoaded">
+            <div class="context-summary">
+              <span class="context-app-mark">▣</span>
+              <span>
+                <strong id="atlasContextName">Aplicación Appian</strong>
+                <small id="atlasContextMeta"></small>
+              </span>
+              <span class="context-counts" id="atlasContextCounts"></span>
+            </div>
+            <div class="context-process-row">
+              <label for="atlasProcessSelect">Usar un Process Model existente como base</label>
+              <div>
+                <select id="atlasProcessSelect"></select>
+                <button class="btn primary" id="btnAtlasProcess" disabled>Cargar proceso</button>
+              </div>
+              <small id="atlasProcessHint">Se conservan nombre, variables, nodos y conexiones detectadas.</small>
+            </div>
+            <div class="context-object-preview" id="atlasContextObjects"></div>
+            <div class="context-footer">
+              <a href="appian-architecture.html">Abrir análisis completo en Atlas</a>
+              <button class="text-btn" id="btnAtlasDisconnect">Desconectar</button>
+            </div>
+          </div>
+          <input id="atlasZipInput" type="file" accept=".zip,application/zip" hidden />
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2><span class="step">1</span> Describe el proceso</h2>
+          </div>
+          <p class="hint">
+            Escribe en lenguaje natural qué hace el proceso: sus entradas,
+            pasos, condiciones y notificaciones. El asistente lo convierte en
+            nodos y flujo que podrás ajustar después.
+          </p>
+
+          <details class="help">
+            <summary>
+              ¿Cómo escribo el proceso?
+              <span class="help-tag">ver formato</span>
+            </summary>
+            <ul class="help-list">
+              <li>
+                <strong>Título:</strong> «Proceso de
+                <em>solicitud de vacaciones</em>»
+              </li>
+              <li>
+                <strong>Inputs:</strong> «Inputs:
+                <em>empleado (texto), dias (número), fechaInicio (fecha)</em>»
+              </li>
+              <li>
+                <strong>Tareas:</strong> «El <em>jefe de departamento</em>
+                <em>revisa la solicitud</em>» — el verbo decide el tipo
+                (revisa→tarea, registra→script, notifica→correo, tras 5
+                días→temporizador…)
+              </li>
+              <li>
+                <strong>Condiciones:</strong> «Si
+                <em>la solicitud está aprobada</em>, … Si no, …» crea una
+                compuerta exclusiva con ramas Sí/No
+              </li>
+              <li>
+                <strong>Paralelismo:</strong> «En paralelo se hace A y se hace
+                B»
+              </li>
+              <li><strong>Fin:</strong> «Fin.»</li>
+              <li>
+                <strong>Con IA:</strong> el botón «✨ Generar con IA» entiende
+                descripciones más libres; configúrala una vez en «✨ IA» (barra
+                superior)
+              </li>
+            </ul>
+          </details>
+
+          <textarea
+            id="descriptionInput"
+            rows="6"
+            spellcheck="false"
+            placeholder="Ej.: Proceso de solicitud de vacaciones. Inputs: empleado (texto), dias (número). El empleado solicita vacaciones. El jefe de departamento revisa la solicitud. Si la solicitud está aprobada, RRHH registra las vacaciones y notifica al empleado. Si no, se notifica el rechazo al empleado. Fin."
+          ></textarea>
+          <div class="hint kbd-hint">
+            Atajo: <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd> para generar
+          </div>
+
+          <div class="examples">
+            <span class="examples-label">Ejemplos:</span>
+            <button class="chip" data-example="vacaciones">Vacaciones</button>
+            <button class="chip" data-example="compra">Compra</button>
+            <button class="chip" data-example="incidencia">Incidencia</button>
+            <button class="chip" data-example="alta">Alta de empleado</button>
+          </div>
+
+          <div class="row-end">
+            <button
+              id="btnAIGenerate"
+              class="btn"
+              title="Analiza la descripción con IA y monta el modelo completo (inputs, nodos, ramas, roles)"
+            >
+              ✨ Generar con IA
+            </button>
+            <button id="btnGenerate" class="btn primary">
+              ⚡ Generar modelo
+            </button>
+          </div>
+          <div class="hint" style="margin-top: 6px">
+            ✨ La IA entiende descripciones más libres (requiere configurarla
+            una vez en la barra superior). ⚡ usa el analizador por reglas, sin
+            conexión.
+          </div>
+        </div>
+
+        <div class="card" id="editorCard">
+          <div class="card-head">
+            <h2><span class="step">2</span> Modelo del proceso</h2>
+            <div class="card-head-actions">
+              <span class="summary-chips" id="summaryChips"></span>
+              <span class="undo-row">
+                <button
+                  id="btnUndo"
+                  class="icon-btn"
+                  title="Deshacer (Ctrl+Z)"
+                  disabled
+                >
+                  ↩
+                </button>
+                <button
+                  id="btnRedo"
+                  class="icon-btn"
+                  title="Rehacer (Ctrl+Shift+Z)"
+                  disabled
+                >
+                  ↪
+                </button>
+              </span>
+            </div>
+          </div>
+
+          <div class="model-meta">
+            <label
+              >Nombre del proceso
+              <input
+                id="modelName"
+                type="text"
+                placeholder="SolicitudVacaciones"
+              />
+            </label>
+            <label
+              >Descripción
+              <input
+                id="modelDesc"
+                type="text"
+                placeholder="Breve descripción del proceso"
+              />
+            </label>
+          </div>
+
+          <div class="tabs" id="tabs">
+            <button class="tab active" data-tab="inputs">
+              Inputs <span class="badge" id="badgeInputs">0</span>
+            </button>
+            <button class="tab" data-tab="nodes">
+              Nodos <span class="badge" id="badgeNodes">0</span>
+            </button>
+            <button class="tab" data-tab="flow">
+              Flujo <span class="badge" id="badgeFlow">0</span>
+            </button>
+            <button class="tab" data-tab="roles">
+              Roles Appian <span class="badge" id="badgeRoles">0</span>
+            </button>
+          </div>
+
+          <!-- TAB INPUTS -->
+          <div class="tab-panel active" id="tab-inputs">
+            <p class="hint">
+              Variables de proceso (pv!): las entradas y salidas del modelo. Los
+              tipos son los de Appian.
+            </p>
+            <table class="grid">
+              <thead>
+                <tr>
+                  <th>Nombre</th>
+                  <th>Tipo</th>
+                  <th>Vector</th>
+                  <th>Dirección</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="inputsBody"></tbody>
+            </table>
+            <div class="row-end">
+              <button
+                class="btn small ghost"
+                id="btnNormalizeNames"
+                title="Convierte los nombres de las variables y los cons! a identificadores válidos de Appian (sin tildes ni espacios)"
+              >
+                🧹 Normalizar nombres
+              </button>
+              <button class="btn small" id="btnAddInput">+ Añadir input</button>
+            </div>
+          </div>
+
+          <!-- TAB NODOS -->
+          <div class="tab-panel" id="tab-nodes">
+            <p class="hint">
+              Los nodos del proceso con su tipo de Appian. El color del punto
+              coincide con el diagrama.
+            </p>
+            <table class="grid">
+              <thead>
+                <tr>
+                  <th></th>
+                  <th>Nombre</th>
+                  <th>Tipo</th>
+                  <th>Asignado a</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="nodesBody"></tbody>
+            </table>
+            <div class="row-end">
+              <button
+                class="btn small ghost"
+                id="btnFillExpressions"
+                title="Pre-rellena la expresión Appian de los nodos que la necesitan (rule!, user(cons!), condiciones pv!, plazos) con placeholders editables"
+              >
+                ✦ Expresiones
+              </button>
+              <button class="btn small" id="btnAddNode">+ Añadir nodo</button>
+            </div>
+          </div>
+
+          <!-- TAB FLUJO -->
+          <div class="tab-panel" id="tab-flow">
+            <p class="hint">
+              Cada fila conecta dos nodos. Las condiciones solo aplican a las
+              salidas de compuertas (por ejemplo «Sí» / «No»).
+            </p>
+            <table class="grid">
+              <thead>
+                <tr>
+                  <th>Desde</th>
+                  <th>Hacia</th>
+                  <th>Condición</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="flowBody"></tbody>
+            </table>
+            <div class="row-end">
+              <button class="btn small" id="btnAddFlow">
+                + Añadir conexión
+              </button>
+              <button
+                class="btn small ghost"
+                id="btnAutoFlow"
+                title="Reconstruye el flujo según el orden de los nodos y las ramas de las compuertas"
+              >
+                ↻ Auto-conectar
+              </button>
+            </div>
+          </div>
+
+          <!-- TAB ROLES -->
+          <div class="tab-panel" id="tab-roles">
+            <p class="hint">
+              Mapea cada rol del proceso al grupo o usuario de Appian que se
+              usará en las asignaciones de tareas (<code>cons!</code> =
+              constante de grupo, <code>user()</code> = usuario).
+            </p>
+            <table class="grid">
+              <thead>
+                <tr>
+                  <th>Rol</th>
+                  <th>Tipo</th>
+                  <th>Valor Appian</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="rolesBody"></tbody>
+            </table>
+            <div class="row-end">
+              <button class="btn small" id="btnAddRole">+ Añadir rol</button>
+              <button
+                class="btn small ghost"
+                id="btnReseedRoles"
+                title="Recrea el valor cons! por defecto para los roles que falten"
+              >
+                ↻ Desde los nodos
+              </button>
+            </div>
+          </div>
+
+          <div id="warningsBox" class="warnings hidden"></div>
+        </div>
+      </section>
+
+      <!-- Columna derecha: diagrama + exportación -->
+      <section class="col-right">
+        <div class="card" id="diagramCard">
+          <div class="card-head">
+            <h2><span class="step">3</span> Diagrama</h2>
+            <div class="diagram-head-actions">
+              <span class="legend" id="legend"></span>
+              <span class="diagram-controls">
+                <button id="btnZoomOut" class="icon-btn" title="Alejar">
+                  −
+                </button>
+                <span class="zoom-pct" id="zoomPct">100%</span>
+                <button id="btnZoomIn" class="icon-btn" title="Acercar">
+                  +
+                </button>
+                <button
+                  id="btnZoomFit"
+                  class="icon-btn"
+                  title="Ajustar el diagrama al contenedor"
+                >
+                  ⤢
+                </button>
+              </span>
+            </div>
+          </div>
+          <div class="diagram-wrap" id="diagramWrap">
+            <svg id="diagram" xmlns="http://www.w3.org/2000/svg"></svg>
+            <div class="empty-state" id="emptyState">
+              Describe un proceso arriba y pulsa
+              <strong>Generar modelo</strong>.<br />O empieza con uno de los
+              <strong>ejemplos</strong> de la izquierda.
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="detailCard">
+          <div class="card-head">
+            <h2>
+              Detalle del nodo <span class="detail-editable-tag">editable</span>
+            </h2>
+            <span id="detailEmptyHint" class="hint"
+              >Haz clic en un nodo del diagrama para ver y editar su
+              detalle.</span
+            >
+          </div>
+          <div id="detailBody" class="detail-body hidden"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2><span class="step">4</span> Exportar</h2>
+          </div>
+          <div class="export-grid">
+            <button
+              class="btn export wizard-btn"
+              id="btnWizard"
+              title="Asistente paso a paso para crear el modelo en Appian Designer copiando y pegando cada valor"
+            >
+              📥 Importar en Appian
+            </button>
+            <button
+              class="btn export"
+              id="btnAppian"
+              title="XML orientado a Appian (processModel): variables, nodos, roles y conexiones"
+            >
+              Appian XML
+            </button>
+            <button
+              class="btn export"
+              id="btnBpmn"
+              title="BPMN 2.0 estándar con diagrama (abre en bpmn.io, Camunda…)"
+            >
+              BPMN 2.0
+            </button>
+            <button
+              class="btn export"
+              id="btnJson"
+              title="Definición JSON del modelo"
+            >
+              JSON
+            </button>
+            <button
+              class="btn export"
+              id="btnZip"
+              title="Paquete ZIP con todos los archivos + guía"
+            >
+              ZIP (todo)
+            </button>
+            <button
+              class="btn export"
+              id="btnGuide"
+              title="Guía paso a paso para montar el modelo en Appian Designer (Markdown)"
+            >
+              Guía Appian
+            </button>
+            <button
+              class="btn export"
+              id="btnPNG"
+              title="Imagen PNG del diagrama (para documentación)"
+            >
+              PNG diagrama
+            </button>
+            <button
+              class="btn export"
+              id="btnCsv"
+              title="CSV de nodos, tipo de checklist para el montaje"
+            >
+              CSV nodos
+            </button>
+          </div>
+          <div class="export-preview-row">
+            <span class="examples-label">Vista previa:</span>
+            <button class="btn small ghost" id="btnPreviewXml">
+              Appian XML
+            </button>
+            <button class="btn small ghost" id="btnPreviewBpmn">
+              BPMN 2.0
+            </button>
+            <button class="btn small ghost" id="btnPreviewJson">JSON</button>
+            <button class="btn small ghost" id="btnPreviewGuide">
+              Guía Appian
+            </button>
+            <button
+              class="btn small ghost"
+              id="btnCopyXml"
+              title="Copia el XML de Appian al portapapeles"
+            >
+              Copiar XML
+            </button>
+            <button
+              class="btn small ghost"
+              id="btnCopyJson"
+              title="Copia el JSON al portapapeles"
+            >
+              Copiar JSON
+            </button>
+            <button
+              class="btn small ghost"
+              id="btnImportJson"
+              title="Recupera un modelo desde el JSON exportado (processModel.json del ZIP)"
+            >
+              ⬆ Importar JSON
+            </button>
+            <button
+              class="btn small ghost"
+              id="btnImportBpmn"
+              title="Importa un BPMN 2.0 (XML) para continuar editándolo aquí"
+            >
+              ⬆ Importar BPMN
+            </button>
+          </div>
+          <p class="hint note">
+            Appian no permite importar XML arbitrario ni paquetes fabricados
+            fuera de la plataforma: usa el asistente
+            <strong>📥 Importar en Appian</strong> (montaje guiado en Designer
+            con copiar/pegar) o la <strong>Guía Appian</strong> como referencia
+            fiel.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      Proyecto independiente, no afiliado ni respaldado por Appian Corporation.
+      Genera la base de tu modelo de proceso y ajusta el resultado en el editor
+      antes de exportar.
+    </footer>
+
+    <!-- Modal de vista previa -->
+    <div class="modal-overlay hidden" id="modalOverlay">
+      <div class="modal">
+        <div class="modal-head">
+          <h3 id="modalTitle"></h3>
+          <button class="icon-btn modal-close" id="modalClose" title="Cerrar">
+            ✕
+          </button>
+        </div>
+        <pre class="modal-body" id="modalBody"></pre>
+        <div class="modal-foot">
+          <button class="btn small" id="modalCopy">Copiar</button>
+          <button class="btn small primary" id="modalDownload">
+            Descargar
+          </button>
+          <button class="btn small ghost" id="modalCloseBtn">Cerrar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal del asistente de importación en Appian -->
+    <div class="modal-overlay hidden" id="wizardOverlay">
+      <div class="modal wizard-modal">
+        <div class="modal-head">
+          <h3>
+            📥 Importar en Appian
+            <span class="wizard-sub">montaje guiado en Designer</span>
+          </h3>
+          <button class="icon-btn modal-close" id="wizardClose" title="Cerrar">
+            ✕
+          </button>
+        </div>
+        <div class="wizard-steps" id="wizardSteps"></div>
+        <div class="modal-body wizard-body" id="wizardBody"></div>
+        <div class="modal-foot">
+          <button class="btn small ghost" id="wizardPrev">← Anterior</button>
+          <span class="spacer"></span>
+          <button class="btn small primary" id="wizardNext">Siguiente →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal del manual de usuario -->
+    <div class="modal-overlay hidden" id="manualOverlay">
+      <div class="modal manual-modal">
+        <div class="modal-head">
+          <h3>📖 Manual de usuario</h3>
+          <button class="icon-btn modal-close" id="manualClose" title="Cerrar">
+            ✕
+          </button>
+        </div>
+        <div class="manual-search">
+          <input
+            id="manualSearch"
+            type="search"
+            placeholder="Buscar en el manual… (p. ej. «roles», «exportar», «atajos»)"
+          />
+          <span class="manual-count" id="manualCount"></span>
+        </div>
+        <div class="manual-body" id="manualBody"><!-- __MANUAL__ --></div>
+        <div class="modal-foot">
+          <button class="btn small ghost" id="manualCloseBtn">Cerrar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal de configuración de IA -->
+    <div class="modal-overlay hidden" id="aiOverlay">
+      <div class="modal">
+        <div class="modal-head">
+          <h3>✨ Configuración de IA</h3>
+          <button class="icon-btn modal-close" id="aiClose" title="Cerrar">
+            ✕
+          </button>
+        </div>
+        <div class="modal-body ai-config">
+          <p class="hint">
+            La IA analiza la descripción y monta el modelo completo (inputs,
+            nodos, ramas y roles). La descripción y el resultado se envían al
+            proveedor que elijas.
+          </p>
+          <label class="field"
+            >Proveedor
+            <select id="aiProvider">
+              <option value="ollama">Ollama (local — gratis y privado)</option>
+              <option value="anthropic">
+                Anthropic Claude (nube — requiere clave)
+              </option>
+              <option value="openaiCompatible">
+                OpenAI-compatible (LM Studio, llama.cpp, gateway…)
+              </option>
+            </select>
+          </label>
+          <label class="field"
+            >Modelo
+            <input
+              id="aiModel"
+              type="text"
+              spellcheck="false"
+              placeholder="qwen2.5:7b"
+            />
+          </label>
+          <label class="field"
+            >Dirección del servidor
+            <input
+              id="aiBaseUrl"
+              type="text"
+              spellcheck="false"
+              placeholder="http://localhost:11434"
+            />
+          </label>
+          <label class="field hidden" id="aiKeyRow"
+            >Clave de API
+            <input
+              id="aiApiKey"
+              type="password"
+              spellcheck="false"
+              placeholder="sk-ant-…"
+            />
+          </label>
+          <p class="ai-note">
+            💡 <strong>Ollama</strong> se instala gratis y ejecuta el modelo en
+            tu equipo: nada sale de tu máquina (recomendado). La nube de
+            <strong>OpenAI</strong> bloqueó las llamadas desde el navegador, por
+            eso ofrecemos Anthropic en la nube y servidores locales compatibles.
+            La clave solo se mantiene durante esta sesión y no se guarda de
+            forma permanente.
+          </p>
+          <details class="ai-help">
+            <summary>¿Cómo preparar Ollama? (3 pasos)</summary>
+            <ol>
+              <li>
+                <strong>Instálalo</strong> gratis desde
+                <code>ollama.com</code> (o <code>brew install ollama</code>).
+              </li>
+              <li>
+                <strong>Ábrelo</strong> una vez: queda en segundo plano
+                escuchando en el puerto 11434 (en Windows/Linux, ejecuta
+                <code>ollama serve</code>).
+              </li>
+              <li>
+                <strong>Descarga el modelo</strong> (una sola vez):
+                <code>ollama pull qwen2.5:7b</code>.
+              </li>
+            </ol>
+            <p class="hint">
+              Después pulsa «Probar conexión»: debe responder «✓ Conexión
+              correcta». Si la app te avisa de que no se puede conectar, abre
+              este panel y revisa los tres pasos.
+            </p>
+          </details>
+          <p class="hint ai-test-result" id="aiTestResult"></p>
+        </div>
+        <div class="modal-foot">
+          <button class="btn small" id="aiTest">Probar conexión</button>
+          <span class="spacer"></span>
+          <button class="btn small ghost" id="aiCancel">Cancelar</button>
+          <button class="btn small primary" id="aiSave">Guardar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal de importación JSON -->
+    <div class="modal-overlay hidden" id="importOverlay">
+      <div class="modal">
+        <div class="modal-head">
+          <h3>Importar modelo (JSON)</h3>
+          <button class="icon-btn modal-close" id="importClose" title="Cerrar">
+            ✕
+          </button>
+        </div>
+        <p class="hint" style="padding: 0 16px; margin: 10px 0">
+          Pega aquí el JSON exportado de esta app (botón «JSON» o el
+          <code>processModel.json</code> del ZIP) y pulsa
+          <strong>Importar</strong>. Se sustituirá el modelo actual (puedes
+          deshacer con Ctrl+Z).
+        </p>
+        <textarea
+          id="importBody"
+          class="modal-body"
+          rows="10"
+          spellcheck="false"
+          placeholder='{"name": "SolicitudVacaciones", ...}'
+        ></textarea>
+        <div class="modal-foot">
+          <button class="btn small primary" id="importOk">Importar</button>
+          <button class="btn small ghost" id="importCancel">Cancelar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal de plantillas -->
+    <div class="modal-overlay hidden" id="templatesOverlay">
+      <div class="modal templates-modal">
+        <div class="modal-head">
+          <h3>🗂 Plantillas de procesos</h3>
+          <button
+            class="icon-btn modal-close"
+            id="templatesClose"
+            title="Cerrar"
+          >
+            ✕
+          </button>
+        </div>
+        <p class="hint" style="padding: 10px 16px 0; margin: 0">
+          Puntos de partida listos para usar: cárgala y ajústala en el editor.
+          El modelo actual se puede recuperar con <kbd>Ctrl</kbd>+<kbd>Z</kbd>.
+        </p>
+        <div class="templates-list" id="templatesList"></div>
+        <div class="modal-foot">
+          <button class="btn small ghost" id="templatesCloseBtn">Cerrar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal de modelos guardados -->
+    <div class="modal-overlay hidden" id="modelsOverlay">
+      <div class="modal models-modal">
+        <div class="modal-head">
+          <h3>🗃 Mis modelos</h3>
+          <button class="icon-btn modal-close" id="modelsClose" title="Cerrar">
+            ✕
+          </button>
+        </div>
+        <div class="models-save">
+          <input
+            id="modelsName"
+            type="text"
+            placeholder="Nombre del modelo a guardar"
+            spellcheck="false"
+          />
+          <button class="btn small primary" id="modelsSave">
+            💾 Guardar actual
+          </button>
+        </div>
+        <div class="models-list" id="modelsList"></div>
+        <div class="modal-foot">
+          <button class="btn small ghost" id="modelsCloseBtn">Cerrar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal de importación BPMN -->
+    <div class="modal-overlay hidden" id="bpmnOverlay">
+      <div class="modal">
+        <div class="modal-head">
+          <h3>Importar BPMN 2.0</h3>
+          <button class="icon-btn modal-close" id="bpmnClose" title="Cerrar">
+            ✕
+          </button>
+        </div>
+        <p class="hint" style="padding: 0 16px; margin: 10px 0">
+          Pega el XML BPMN 2.0 (el del botón «BPMN 2.0» de esta app o de
+          Camunda, bpmn.io…) o elige un archivo <code>.bpmn</code>. Se
+          sustituirá el modelo actual (puedes deshacer con Ctrl+Z).
+        </p>
+        <textarea
+          id="bpmnBody"
+          class="modal-body import-textarea"
+          rows="10"
+          spellcheck="false"
+          placeholder='&lt;?xml version="1.0"?&gt; &lt;bpmn:definitions …'
+        ></textarea>
+        <div class="bpmn-file-row">
+          <input
+            type="file"
+            id="bpmnFile"
+            accept=".bpmn,.xml,application/xml,text/xml"
+          />
+        </div>
+        <div class="modal-foot">
+          <button class="btn small primary" id="bpmnImportOk">Importar</button>
+          <button class="btn small ghost" id="bpmnCancel">Cancelar</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <script>
+      /* __MANUAL_MD__ */
+    </script>
+    <!-- __SCRIPTS__ -->
+  </body>
+</html>
